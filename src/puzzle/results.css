@@ -1,0 +1,19 @@
+/* Results (and, soon, come-back) screens. Loaded with puzzle.css. */
+.pz-banner { display: flex; align-items: center; gap: 14px; }
+.pz-banner-line { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 20px; line-height: 1.25; }
+.pz-mute { color: var(--pz-mute); font-size: 14px; }
+.pz-streak { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #F7F0E4; border-color: #F7F0E4; }
+.pz-streak-n { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 22px; }
+.pz-streak-note { max-width: 130px; text-align: right; font-size: 13px; }
+.pz-qlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pz-qrow-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; background: #F7F0E4; border-color: #F7F0E4; }
+.pz-qlabel { font-weight: 700; flex: 1; min-width: 90px; }
+.pz-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
+.pz-status.is-right { color: var(--pz-good); }
+.pz-status.is-wrong { color: var(--pz-bad); }
+.pz-small { min-height: 44px; padding: 0 14px; font-size: 14px; }
+.pz-trick { margin-top: 6px; font-size: 14px; line-height: 1.45; }
+.pz-trick p { margin: 0 0 6px; }
+.pz-trick p:last-child { margin: 0; }
+.pz-grow { flex: 1; }
+.pz-results .pz-actions { margin-top: auto; }

@@ -58,8 +58,11 @@ export function findSchool(name: string, schools: SchoolContent): School | undef
 // the joke (Tier 1 = Yale, Fail = Central Connecticut State). Only the Sunday
 // wrong answer gets a different line (Tom, 2026-10-29); its school is still a
 // Tier 1 name, so the "so close" tone comes from the wording.
+// bannerText is the plain wording used on screen; bannerLine adds the share-text emoji.
+export function bannerText(outcome: Outcome, school: string): string {
+  return outcome === 'waitlisted' ? `${school} says there's always next time.` : `${school} is calling.`;
+}
+
 export function bannerLine(outcome: Outcome, school: string): string {
-  return outcome === 'waitlisted'
-    ? `${school} says there's always next time. 😄`
-    : `${school} is calling. 🎓`;
+  return `${bannerText(outcome, school)} ${outcome === 'waitlisted' ? '😄' : '🎓'}`;
 }
