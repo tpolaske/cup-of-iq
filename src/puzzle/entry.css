@@ -1,0 +1,4 @@
+/* Page-level rules for /puzzle/. Question prompts and explanations in the bank
+   use \n for line breaks and bullet lists (79 of 87 prompts have one); without
+   this they collapse into a single run-on line. */
+.pz-prompt, .pz-trick p { white-space: pre-line; }
