@@ -1,4 +1,4 @@
-/* Results (and, soon, come-back) screens. Loaded with puzzle.css. */
+/* Results and come-back screens, plus the grown-ups panel. Loaded with puzzle.css. */
 .pz-banner { display: flex; align-items: center; gap: 14px; }
 .pz-banner-line { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 20px; line-height: 1.25; }
 .pz-mute { color: var(--pz-mute); font-size: 14px; }
@@ -16,4 +16,18 @@
 .pz-trick p { margin: 0 0 6px; }
 .pz-trick p:last-child { margin: 0; }
 .pz-grow { flex: 1; }
-.pz-results .pz-actions { margin-top: auto; }
+.pz-results .pz-actions, .pz-comeback .pz-actions { margin-top: auto; }
+
+/* --- come-back --- */
+.pz-tomorrow { display: flex; flex-direction: column; gap: 4px; background: #F7F0E4; border-color: #F7F0E4; }
+.pz-tomorrow-n { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 20px; }
+.pz-grown { align-self: center; min-height: 44px; padding: 0 14px; font: inherit; font-size: 13px; color: var(--pz-mute); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.pz-grown:focus-visible { outline: 3px solid #5F7F49; outline-offset: 2px; }
+
+/* --- grown-ups panel --- */
+.pz-overlay { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: rgba(74, 56, 43, .45); }
+.pz-panel { width: 100%; max-width: 360px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 20px; background: var(--pz-card); border: 2px solid var(--pz-line); border-radius: 18px; }
+.pz-panel h2 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 20px; }
+.pz-panel p { margin: 0; }
+.pz-danger { border-color: var(--pz-bad); color: var(--pz-bad); }
+.pz-privacy { font-size: 12px; color: var(--pz-mute); }
