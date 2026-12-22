@@ -6,11 +6,12 @@ export default defineConfig({
   base: '/',
   build: {
     target: 'es2019',
-    // Multi-page: the toddler game at / for now, puzzle mode at /puzzle/.
-    // The landing chooser and the /dino/ move reshuffle these (go-live §D).
+    // Three pages: the chooser at /, the toddler game at /dino/, puzzle mode at
+    // /puzzle/. Each page's folder name is its URL; sources stay under src/.
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
+        dino: resolve(__dirname, 'dino/index.html'),
         puzzle: resolve(__dirname, 'puzzle/index.html'),
       },
     },
