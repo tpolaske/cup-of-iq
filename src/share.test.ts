@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import titlesJson from '../content/titles.json';
-import { buildShareText, titleFor, type TitleDef } from './share';
+import { SHARE_URL, buildShareText, titleFor, type TitleDef } from './share';
 
 const titles = titlesJson as TitleDef[];
 
@@ -26,7 +26,7 @@ describe('buildShareText (SHR-3)', () => {
       'Cup of IQ 🥚 Day 14\n' +
         'We followed the tracks — Baby Stegosaurus hatched!\n' +
         '🦖 Roar-some round — 0 wrong taps ⭐\n' +
-        'https://cupofiq.com',
+        'https://cupofiq.com/dino/',
     );
   });
 
@@ -48,8 +48,9 @@ describe('buildShareText (SHR-3)', () => {
     expect(txt).not.toContain('⭐');
   });
 
-  it('always ends with the product URL', () => {
+  it('always ends with the toddler game URL, never the bare chooser', () => {
     const txt = buildShareText({ ...base, level: 2, wrongTaps: 5, title: titleFor(5, titles) });
-    expect(txt.endsWith('https://cupofiq.com')).toBe(true);
+    expect(txt.endsWith('https://cupofiq.com/dino/')).toBe(true);
+    expect(SHARE_URL).toBe('https://cupofiq.com/dino/');
   });
 });
