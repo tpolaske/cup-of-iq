@@ -1,6 +1,6 @@
 # Cup of IQ — Puzzle Mode Go-Live Checklist
 
-*Created 2026-10-26; statuses refreshed 2026-12-17. The shortest path from today
+*Created 2026-10-26; statuses refreshed 2026-12-25. The shortest path from today
 to "puzzle mode is live at cupofiq.com." This is a **filtered view** of
 `tasks.md` (Phases 0–1) plus the decisions and risks that only matter at
 launch. `tasks.md` stays the full backlog; when an item here changes status,
@@ -16,6 +16,11 @@ exactly as before. All tests green, privacy/perf bar met.
 **Launching with the current bank** (decided 2026-10-26): 32 easy / 32 medium /
 23 hard / 10 1% Club. Growing toward 71/55/36/10 is post-launch (see §G).
 
+**Where we are (2026-12-25):** all the code is merged — the puzzle logic, every
+screen, the `/puzzle/` entry point, the chooser at `/`, the toddler game at
+`/dino/`, and its updated share link. What remains is one missing asset, the
+launch checks, and a little spec hygiene.
+
 ---
 
 ## A. Content & assets
@@ -24,7 +29,7 @@ exactly as before. All tests green, privacy/perf bar met.
 - [x] Question bank → JSON (`content/puzzles.json`, `content/puzzles-1percent.json`) + content-validation test. Merged. The Dinner Party and Movie Theater fixes went in with it.
 - [x] `content/schools.json` first pass — 24 schools from the signed-off table (requirements TMR table) with felt/stitch color pairs, validated for legibility. Colors are best-effort real school colors; Cape Cod CC's are a placeholder. Full ranked list stays Phase 2.
 - [x] `icon-badge.webp` uploaded to `mockups/puzzle/`
-- [ ] Production copy of the icon to the landing page's asset path (binary — GitHub web UI)
+- [ ] **Production copy: upload `public/icon-badge.webp`** (copy of `mockups/puzzle/icon-badge.webp`; binary — GitHub web UI, Add file → Upload files). **Blocking:** the chooser's corner mark, the chooser/puzzle favicons, and both link-preview images point at `/icon-badge.webp`, which is missing from `public/` as of this refresh.
 
 ## B. Puzzle logic — pure, fully unit-tested (`src/puzzle/`)
 
@@ -36,38 +41,41 @@ exactly as before. All tests green, privacy/perf bar met.
 
 ## C. Screens & app shell
 
-- [ ] `main.ts` + `puzzle/index.html` — the thin DOM entry: real screens, storage, content, clock and visibility wiring into `boot()`; imports `puzzle.css` / `results.css`; static OG tags for `/puzzle/`
+- [x] `app.ts` + `main.ts` + `puzzle/index.html` — the DOM entry: real screens, storage, content, clock and visibility wiring into `boot()`; end-to-end tested with the shipped question bank (PR #18)
 - [x] `screens/play.ts` — Q1→Q3 with free navigation, editable answers, "Lock it in"; Sunday single question, no timer (PRs #12, #15)
 - [x] `screens/reveal.ts` — full pennant + per-question ✓/✗, auto-advance with a Continue button (PR #14)
 - [x] `screens/results.ts` — per-question breakdown, "Show the trick" explanations, banner, streak, share/copy (PR #16)
-- [~] `screens/comeback.ts` + `screens/grownups.ts` — today's recap, "new round tomorrow", share, and the "For grown-ups" reset panel. Branch `phase1-puzzle-comeback`, awaiting CI and merge.
+- [x] `screens/comeback.ts` + `screens/grownups.ts` — today's recap, "new round tomorrow", share, and the "For grown-ups" reset panel
 - [x] Pennant renderer (`pennant.ts`, felt look from `content/schools.json` colors) and puzzle styles. The distinct muted Waitlisted treatment is Phase 2 (design §9).
+- [x] `entry.css` — `white-space: pre-line` so the bank's `\n` line breaks and bullet lists render (79 of 87 prompts have one)
 
-## D. Routing & the toddler move (highest-risk step — do last)
+## D. Routing & the toddler move
 
-- [ ] `src/landing.ts` — two-icon chooser (LND-1..3), reference `mockups/puzzle/landing-page.html`
-- [ ] Vite multi-page config (landing, dino, puzzle); move toddler code into `src/dino/`; keep `CNAME` in `public/`
-- [ ] Update the dino game's share text to link `https://cupofiq.com/dino/` (`src/share.ts`, plus its test)
-- [ ] Confirm the GitHub Pages deploy workflow still builds and serves all three pages
-- [ ] Toddler suite green before **and** after the move
+- [x] Chooser at `/` — two plain links, no script, no storage (LND-1..3); static HTML, so no `landing.ts`
+- [x] Vite three-page build (`/`, `/dino/`, `/puzzle/`); `dino/index.html` is the old root page with its link-preview URL updated. **Deliberate deviation from design.md:** the toddler sources stay under `src/` instead of moving to `src/dino/` — the URL moved, the code did not.
+- [x] Dino share text links `https://cupofiq.com/dino/` (`src/share.ts` + test)
+- [x] Toddler suite green after the move (CI on PR #19)
+- [ ] Confirm on the live site: the Pages deploy serves `/`, `/dino/` and `/puzzle/` (part of the E on-device pass)
 
 ## E. Launch gates
 
-- [ ] Privacy/perf pass (no analytics, no third-party requests, static only; budgets from NFR-S1/S2)
-- [ ] On-device checklist (30 s Tier 1 cutoff feel, "Show the trick" discoverability, reveal timing, pennant legibility at phone width, Waitlisted reads as "so close", grown-ups panel reachable one-handed)
-- [ ] Full regression on both modes
+- [ ] Privacy/perf pass (no analytics, no third-party requests, static only; budgets from NFR-S1/S2) — check the built `dist/` and the network tab on all three pages
+- [ ] On-device checklist (30 s Tier 1 cutoff feel, "Show the trick" discoverability, reveal timing, pennant legibility at phone width, Waitlisted reads as "so close", grown-ups panel reachable one-handed, multi-line prompts and bullet explanations read well)
+- [ ] Full regression on both modes (toddler: a full round, level-up, comeback, share link; puzzle: weekday round, Sunday round, reload-after-lock, next-day, private mode)
 - [ ] All content/schools/validation tests green on CI
 
-## F. Spec hygiene (small, but avoids confusion mid-build)
+## F. Spec hygiene
 
-- [ ] `requirements.md` still describes the pre-#23 Sunday (Q1 + Q2 + special Q3, "3/3 correct") and free-text answers in places (PZL-3, ANS-2, TMR-2, WKS), and has no entries for sign-offs #22/#23. `design.md` and `tasks.md` are already updated for sign-offs #22/#23. Sync requirements to match. **Code follows #23: Sunday = one untimed 1% question.**
+- [x] `requirements.md` synced to sign-offs #22/#23 and the built code (2026-12-25). Added LCK-3 (grown-ups panel) and LND-4 (`/dino/`, `/puzzle/`).
 - [ ] Check off completed Phase 0 and Phase 1 items in `tasks.md`
+- [ ] Open question: RES-2 ("New round tomorrow — keep the streak going") is specced for the **results** screen, but the built results screen doesn't show it (only the come-back card does). Either add the line to results or relax RES-2.
 
 ## G. Post-launch (not blocking)
 
 - Grow the bank: easy 32→71, medium 32→55, hard 23→36 (keep every pool non-multiple-of-7). 1% Club is at target (10); one entry ("Three Ball Boxes") repeats the hard "Three Boxes" trick — consider swapping.
 - Phase 2 polish: diagram renderer, confetti for Tier 1 / Sunday accepted, pennant fringe detail, muted Waitlisted pennant, full ranked school list.
 - Phase 3: automated arithmetic self-check for math questions (CNT-3) — it would have caught both conversion defects.
+- Tidy: move the toddler sources into `src/dino/` if the flat `src/` layout ever bothers you (pure rename; the entry page path in `dino/index.html` and the tests' relative imports are the only things to touch).
 
 ---
 
@@ -75,7 +83,7 @@ exactly as before. All tests green, privacy/perf bar met.
 
 **Made (2026-10-27):**
 
-1. **Dino share link → `/dino/`.** The bare `https://cupofiq.com` becomes the chooser, so the dino share text points at `/dino/` (task in §D).
+1. **Dino share link → `/dino/`.** The bare `https://cupofiq.com` becomes the chooser, so the dino share text points at `/dino/` (done, §D).
 2. **Share copy.**
    - Streak line appears only when the current streak is **2 or more** (e.g. "🔥 3-day streak"); omitted at 0 or 1 so a missing streak never reads as a scolding.
    - Sunday **Waitlisted** keeps the light "so close" tone and carries no streak line.
@@ -83,14 +91,11 @@ exactly as before. All tests green, privacy/perf bar met.
 **Made (2026-12-17):**
 
 3. **Day counter — leave `LAUNCH_DATE` (Aug 3) alone.** Both modes share it; puzzle mode simply starts at whatever day it ships (its first share will read around Day 140). A reset would restart the dino cycle and renumber its boards, and CLAUDE.md already treats the date as immutable once a real result has been shared.
-
-**Still open:**
-
-4. **Grown-ups entry on the come-back screen.** Built as a plain tap, matching the dino game's sign-off #17 (its 2 s press-and-hold was found unusable one-handed; the panel's only destructive action keeps its own confirm). Switching to press-and-hold is a one-line change if wanted.
+4. **Grown-ups entry on the come-back screen is a plain tap**, matching the dino game's sign-off #17 (its 2 s press-and-hold was found unusable one-handed; the panel's only destructive action keeps its own confirm).
 
 ## Known launch risks
 
-- **Bookmarks / home-screen icon:** anyone who saved `cupofiq.com` for the dino game will land on the chooser after §D. Re-save at `/dino/`.
+- **Bookmarks / home-screen icon:** anyone who saved `cupofiq.com` for the dino game now lands on the chooser. Re-save at `/dino/`.
 - **Growing a pool changes future days' questions** (index = day mod pool length). Safe for completed days — `lastPlayed` stores puzzle ids — but expect a one-time reshuffle of upcoming rounds each time a pool grows. Add questions in batches, not daily.
 - **Small pools repeat sooner:** hard repeats every 23 days, easy/medium every ~32.
 - **Reset is also a replay:** the grown-ups panel's reset clears today's lock and the streak, so anyone who finds it can replay the day. Accepted; it is confirm-gated and nothing is shared or ranked.

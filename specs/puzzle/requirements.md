@@ -1,10 +1,12 @@
-# Cup of IQ — Puzzle Mode Requirements (v2 draft, 2026-09-23)
+# Cup of IQ — Puzzle Mode Requirements (v3, synced to the built code 2026-12-25)
 
 *Companion to the existing `requirements.md` (toddler dino mode). Same product,
 same repo, same no-backend static-files architecture — a second mode reached
-from a shared landing page. Draft synthesized from a brainstorming session;
-several items are flagged ⚠️ and need a parent decision before Phase 1 code,
-in the same spirit as the dino project's sign-off list.*
+from a shared landing page. v3 folds sign-offs #22 (multiple-choice only for
+MVP) and #23 (Sunday is a single untimed 1% Club question) into the body of the
+spec; before this sync, the body still described the pre-#23 Sunday and
+free-text answers. Where the decision log and a numbered requirement disagree,
+the numbered requirement is current.*
 
 ## Product Vision
 
@@ -15,16 +17,16 @@ judgment-free, Puzzle mode is deliberately a little sharper-edged: original
 puzzles
 in the spirit of *The 1% Club* (deceptively simple, "ohhh!" insight), SAT-style
 math reasoning, and Wonderlic-style quick logic — never actual questions from
-those copyrighted tests, only the format and flavor. **As of v2, each day is a
-three-question round** — one easy, one medium, one hard, in that fixed order —
-answered and locked in together, then revealed all at once against a
-"which school wants you" banner. Solve the round well and fast and you get a
-funny, escalating banner; solve slowly, partially, or wrong and you get a
-gentler (or jokier) one instead. Every Sunday, the hard slot becomes a
-special, untimed, extra-tricky question with its own binary outcome —
-acceptance or waitlist. A Wordle-style perfect-day streak keeps the ritual
-sticky. No accounts, no backend, no ads, no studying-for-a-test feeling —
-the goal every day is "ohhh, that's clever," not "I should review my
+those copyrighted tests, only the format and flavor. **As of v2, each
+Monday–Saturday is a three-question round** — one easy, one medium, one hard,
+in that fixed order — answered and locked in together, then revealed all at once
+against a "which school wants you" banner. Solve the round well and fast and
+you get a funny, escalating banner; solve slowly, partially, or wrong and you
+get a gentler (or jokier) one instead. **Every Sunday the round is a single,
+untimed, extra-tricky 1% Club question** with its own binary outcome —
+acceptance or waitlist (sign-off #23). A Wordle-style perfect-day streak keeps
+the ritual sticky. No accounts, no backend, no ads, no studying-for-a-test
+feeling — the goal every day is "ohhh, that's clever," not "I should review my
 algebra."
 
 **Disagreements log:** Claude flagged that the "wrong answer" school tier
@@ -50,20 +52,26 @@ favor of a text-only launch.
    questions are used or closely mimicked.
 3. **Answer format follows category** — multiple-choice for verbal/numeric,
    free-text-with-fuzzy-match permitted for insight riddles where a
-   multiple-choice would give away the trick.
+   multiple-choice would give away the trick. *(Superseded for MVP by #22:
+   every question is multiple-choice.)*
 4. **One puzzle per day**, difficulty-tiered (easy / medium / hard), chosen
    deterministically by date — same DPS-style architecture as the dino game.
+   *(Superseded by #13.)*
 5. **Difficulty is randomized day-to-day** (not escalating through the
    week) — deterministic per device via a seeded PRNG, not truly random.
+   *(Superseded by #13.)*
 6. **Weekly "1% Club" special**, one fixed day a week, drawn from its own
    content pool, **timer off**. Correct answer = automatic top-tier banner.
+   *(Refined by #17, then #23: it is Sunday's whole round.)*
 7. **Difficulty badge is author-estimated**, never a live/global stat — the
    product has no backend to measure real solve rates (same reasoning as
    NFR-3/NFR-5 in the toddler spec).
 8. **Speed-tiered "school" banner**, 4 correct-answer tiers + 1 fail tier,
    time bands scaled per difficulty (table in §4). Banner school is
    **randomly selected within the earned tier**, not fixed per tier.
+   *(Tier rules superseded by #15.)*
 9. **Streak is accuracy-based** (Wordle-style): breaks on a wrong answer.
+   *(Revised by #16.)*
 10. **Explanations always shown** on the results screen, right or wrong —
     the material teaches, it doesn't just grade.
 11. **One attempt per puzzle per day** (assumed — see ⚠️ open item #1 below;
@@ -87,9 +95,10 @@ favor of a text-only launch.
 
 4. **Difficulty weighting: weighted toward easy**, keeps the daily puzzle
    approachable most of the time; medium/hard show up less often.
+   *(Superseded by #13.)*
 5. **1% Club wrong-answer treatment: a separate, gentler fail pool**,
-   distinct from the regular weekday miss — an untimed swing-and-miss at the
-   week's hardest puzzle gets softer copy than a rushed timed miss.
+   distinct from the regular weekday miss. *(Superseded by #17: Waitlisted
+   is the only non-acceptance Sunday outcome.)*
 6. **Mode-chooser icons: stacked counting blocks (1/2/3) for toddler mode,
    graduation cap for Puzzle mode.** Landed here after visually comparing
    several directions (egg+footprint, plush dino, single footprint, crayon
@@ -110,60 +119,74 @@ product decisions.
 
 13. **Three-question fixed-order round (supersedes #4, #5).** Puzzle mode
     moves from one randomized-difficulty puzzle/day to three questions/day in
-    a fixed order — Q1 easy, Q2 medium, Q3 hard — every day. No more
-    per-day randomized single-tier selection; content authoring instead
+    a fixed order — Q1 easy, Q2 medium, Q3 hard — every Monday–Saturday. No
+    more per-day randomized single-tier selection; content authoring instead
     needs roughly balanced-depth pools across all three difficulties
-    simultaneously, since every day draws from all three at once.
-14. **Single end-of-round lock-in (refines #3 / ANS-3).** All three answers
-    are selected first; one "Lock it in" confirms the whole round at once,
-    not per-question — keeps the one-shot-attempt spirit of #3/#11 without
-    three separate confirms, and avoids an early question's result leaking
-    before the later ones are answered.
+    simultaneously, since every weekday draws from all three at once.
+14. **Single end-of-round lock-in (refines #3 / ANS-3).** All answers are
+    selected first; one "Lock it in" confirms the whole round at once, not
+    per-question — keeps the one-shot-attempt spirit of #3/#11 without three
+    separate confirms, and avoids an early question's result leaking before
+    the later ones are answered.
 15. **New tier algorithm (supersedes #8 / TMR-1).** Correctness now drives
     the tier, with total time as a tiebreaker only at 3/3, and the hard (Q3)
     question weighted more heavily than a straight fraction would give it.
     Full table in §4 (revised TMR-1/TMR-2).
 16. **Streak = perfect-day only (revises #9 / STK-1/STK-2).** The accuracy
-    streak now increments only on a true 3/3 day (including a 3/3 Sunday);
-    anything less — including a Sunday Waitlist outcome — resets it to 0.
-    `bestStreak` is unaffected either way.
+    streak now increments only on a perfect day — 3/3 on a weekday or a
+    Sunday acceptance; anything less — including a Sunday Waitlist outcome —
+    resets it to 0. `bestStreak` is unaffected either way.
 17. **Sunday special folded into the round (supersedes #6, WKS-1–4).** The
-    weekly special is no longer a standalone puzzle/page. Instead, Sunday's
-    Q3 slot becomes an extra-hard, untimed, 1%-Club-style question; Q1/Q2
-    stay timed as normal. The outcome is binary rather than tiered: 3/3 =
-    automatic Tier 1 ("acceptance"); anything less than 3/3 = **Waitlisted**,
-    drawn from the existing Tier-1 school pool for the "so close" joke
-    (e.g. "Princeton has put you on the waitlist 😅"). There is no
-    Tier 2/3/4/Fail breakdown on Sundays, and the old WKS-4 "separate
-    gentler fail pool" concept is retired — Waitlisted is the only
-    non-acceptance outcome, and it breaks the streak like any other
-    non-perfect day (no special carve-out).
+    weekly special is no longer a standalone puzzle/page: it lives inside the
+    normal daily round, untimed, as an extra-hard 1%-Club-style question. The
+    outcome is binary rather than tiered: correct = automatic Tier 1
+    ("acceptance"); otherwise **Waitlisted**, drawn from the existing Tier-1
+    school pool for the "so close" joke (e.g. "Princeton has put you on the
+    waitlist 😅"). There is no Tier 2/3/4/Fail breakdown on Sundays, and the
+    old WKS-4 "separate gentler fail pool" concept is retired — Waitlisted is
+    the only non-acceptance outcome, and it breaks the streak like any other
+    non-perfect day (no special carve-out). *(As first written, #17 kept Q1/Q2
+    on Sundays and only swapped Q3; #23 shrinks the Sunday round to the one
+    question.)*
 
 ### ✅ Resolved (2026-10-10 — pre-implementation review)
 
 18. **One round timer, free navigation (supersedes the per-question timers
-    in ANS-2/ANS-4; refines #14).** Players may move freely between Q1–Q3
-    and change any answer before locking in. A single silent round timer
-    runs from the moment the round first renders until "Lock it in" is
-    tapped (which requires all three answered); `totalSeconds` is that
-    elapsed time. On Sundays the timer is paused while the untimed special
-    Q3 is on screen. The timer also pauses while the page is hidden
-    (backgrounded tab / locked screen).
+    in ANS-2/ANS-4; refines #14).** Players may move freely between the
+    round's questions and change any answer before locking in. A single
+    silent round timer runs from the moment the round first renders until
+    "Lock it in" is tapped (which requires every question answered);
+    `totalSeconds` is that elapsed time. The timer also pauses while the page
+    is hidden (backgrounded tab / locked screen). On Sundays there is no
+    timer at all (#23).
 19. **Streak survives skipped days (confirms #16's scope).** The streak
     resets only when a *completed* round is non-perfect. A day with no
     round played neither increments nor resets it (STK-5).
 20. **A round belongs to the day it started.** `dayNumber`, Sunday status,
-    and the three questions are captured once when the round begins, and a
+    and the round's questions are captured once when the round begins, and a
     lock-in after midnight is recorded against that start day (PZL-6).
 21. **Content schema reconciliation + pool-length rule.** `category` enum
     becomes `brain-teaser | clever-math | sat-style | logic |
     developer-logic`; 1% Club is a *difficulty* (`1percent`), not a
     category; prose-bank difficulty labels collapse to the 3-tier schema
-    at JSON conversion (mapping in §2). `hard` and `1percent` pool lengths
-    must not be multiples of 7 (CNT-2) — Sunday skips the `hard` pool and
-    the Sunday-only `1percent` pool steps by 7, so a multiple-of-7 length
-    would strand part of the pool. `hard` question-bank target moves from
-    35 → 36.
+    at JSON conversion (mapping in §2). Pool lengths must not be multiples
+    of 7 (CNT-2) — extended to all four pools by #23.
+
+### ✅ Resolved (2026-10-10 — later the same day)
+
+22. **Multiple-choice only for MVP (refines #3, CNT-1).** Every shipped
+    question has `answerFormat: multipleChoice`. A free-text insight riddle
+    either becomes multiple-choice or is parked; the free-text mechanics
+    (fuzzy matching, accepted alternates) are deferred past launch. The
+    schema keeps `freeText` reserved so it can return without a migration.
+23. **Sunday is a single untimed 1% Club question (supersedes #17's "Q3
+    slot" shape).** On Sunday the round is exactly one question, drawn only
+    from the `1percent` pool — no Q1/Q2, no `easy`/`medium`/`hard` draw, no
+    timer. The outcome is binary on that one answer (correct = acceptance,
+    otherwise Waitlisted). Because Sundays skip the first three pools and the
+    Sunday-only `1percent` pool steps by 7 days between draws, **all four
+    pool lengths must avoid multiples of 7**; the `easy` target moves from
+    70 → 71 (`hard` is 36 per #21).
 
 ---
 
@@ -173,30 +196,30 @@ product decisions.
   the identical local-midnight algorithm as the toddler mode (`daily.ts`,
   shared/reused function), including the pre-launch clamp to Day 1.
 - **PZL-2** *(revised 2026-09-23, sign-off #13)* WHEN `dayNumber` is
-  computed, THE SYSTEM SHALL build today's round as exactly three
-  questions in a fixed order: Q1 from the `easy` pool, Q2 from the `medium`
-  pool, Q3 from the `hard` pool — each drawn as
-  `pool[dayNumber % pool.length]` from `content/puzzles.json`, using a
-  positive-modulo helper (same pattern as `todaysDino`). There is no
-  per-day randomized difficulty-tier selection; every day always has all
-  three difficulties present. Small pools repeating on a cycle is accepted,
-  same as the dino roster.
-- **PZL-3** *(revised 2026-09-23, sign-off #17)* WHEN `dayNumber` is
+  computed and the device-local day is Monday–Saturday, THE SYSTEM SHALL
+  build today's round as exactly three questions in a fixed order: Q1 from
+  the `easy` pool, Q2 from the `medium` pool, Q3 from the `hard` pool — each
+  drawn as `pool[dayNumber % pool.length]` from `content/puzzles.json`,
+  using a positive-modulo helper (same pattern as `todaysDino`). There is no
+  per-day randomized difficulty-tier selection; every Monday–Saturday always
+  has all three difficulties present. Small pools repeating on a cycle is
+  accepted, same as the dino roster.
+- **PZL-3** *(revised 2026-10-10, sign-off #23)* WHEN `dayNumber` is
   computed, THE SYSTEM SHALL derive the device-local day-of-week. IF it is
-  Sunday, THE SYSTEM SHALL draw Q3 from `content/puzzles-1percent.json`
-  (same positive-modulo cycling) instead of the regular `hard` pool, and
-  SHALL flag that question as untimed (see ANS-2, TMR §4). Q1 and Q2 are
-  drawn from the regular `easy`/`medium` pools as on any other day. Because
-  Sundays skip the `hard` pool, the `hard` and `1percent` pool lengths
-  SHALL NOT be multiples of 7 (CNT-2, sign-off #21).
+  Sunday, THE SYSTEM SHALL build the round as exactly **one** question,
+  drawn from `content/puzzles-1percent.json` as
+  `pool[dayNumber % pool.length]` (same positive-modulo cycling), flagged as
+  untimed (ANS-2). Sunday draws nothing from the `easy`, `medium`, or `hard`
+  pools. Because Sundays skip those pools and the `1percent` pool steps by 7
+  days between draws, no pool length SHALL be a multiple of 7 (CNT-2,
+  sign-offs #21/#23).
 - **PZL-4** WHEN the same day is loaded twice, THE SYSTEM SHALL produce an
-  identical round (all three questions, in the same order), and, on
-  Sundays, identical special-question status — same determinism guarantee
-  as DPS-4.
+  identical round (the same questions, in the same order), and, on Sundays,
+  identical special-question status — same determinism guarantee as DPS-4.
 - **PZL-5** THE SYSTEM SHALL make zero network requests; puzzle selection is
   fully determined by the date and files in the repo.
 - **PZL-6** *(sign-off #20)* WHEN a round begins, THE SYSTEM SHALL capture
-  `dayNumber`, Sunday status, and the three questions once and use those
+  `dayNumber`, Sunday status, and the round's questions once and use those
   captured values for the entire round — including lock-in, persistence
   (`lastPlayed.dayNumber`), and the share text. A round started before
   midnight and locked in after it counts for the day it started; the next
@@ -254,18 +277,21 @@ required, but developers have an edge
 > continuity and collapse at JSON conversion: Easy → `easy`; Medium-Easy and
 > Medium-Hard → `medium`; Hard → `hard`; 1% Club → `1percent`.
 
-- **CNT-1** Each puzzle entry SHALL include: `id`, `category`
-  (`brain-teaser` | `clever-math` | `sat-style` | `logic` | `developer-logic`),
-  `difficulty` (`easy` | `medium` | `hard` | `1percent`), `prompt`,
-  `answerFormat` (`multipleChoice` | `freeText`), the correct answer
-  (`choices[]` + `correctIndex` for multiple-choice, or `answer` +
-  `acceptedAlternates[]` for free-text), and `explanation`.
+- **CNT-1** *(revised 2026-10-10, sign-off #22)* Each puzzle entry SHALL
+  include: `id`, `category` (`brain-teaser` | `clever-math` | `sat-style` |
+  `logic` | `developer-logic`), `difficulty` (`easy` | `medium` | `hard` |
+  `1percent`), `prompt`, `answerFormat`, `choices[]` + `correctIndex`, and
+  `explanation`. For MVP `answerFormat` SHALL be `multipleChoice` for every
+  entry; `freeText` (with `answer` + `acceptedAlternates[]`) is reserved in
+  the schema for later but SHALL NOT ship.
 - **CNT-2** THE SYSTEM SHALL validate content at build/test time (Vitest, same
-  pattern as the dino content test): unique ids, exactly one correct choice
-  per multiple-choice question, non-empty explanation, `difficulty` and
-  `category` within the enum, every `1percent`-tier puzzle living in the
-  dedicated special pool, and `hard` / `1percent` pool lengths that are not
-  multiples of 7 (sign-off #21 — otherwise part of the pool is unreachable).
+  pattern as the dino content test): unique ids, `answerFormat` of
+  `multipleChoice` only (sign-off #22), exactly one correct choice per
+  question, non-empty explanation, `difficulty` and `category` within the
+  enum, every `1percent`-tier puzzle living in the dedicated Sunday pool, and
+  **all four pool lengths** (`easy`, `medium`, `hard`, `1percent`) not being
+  multiples of 7 (sign-offs #21/#23 — otherwise part of the pool is
+  unreachable).
 - **CNT-3** *(should-have, not launch-blocking)* WHERE a puzzle's answer is
   independently computable (arithmetic word problems), content authoring
   SHOULD include enough structure for an automated check to catch
@@ -279,40 +305,39 @@ required, but developers have an edge
 - **ANS-1** *(revised 2026-09-23, sign-off #14)* THE SYSTEM SHALL allow
   exactly one attempt per round per day; once the round is locked in, THE
   SYSTEM SHALL show results immediately and SHALL NOT allow changing any of
-  the three answers.
-- **ANS-2** *(revised 2026-10-10, sign-off #18)* THE SYSTEM SHALL track
-  elapsed time silently with a single round timer, every day — but SHALL
-  NEVER display a running clock, countdown, or numeric timer anywhere in
-  the play or reveal UI. On Sundays, Q3 (the special question, PZL-3) is
-  untimed: THE SYSTEM SHALL pause the round timer for as long as that
-  question is on screen, so it contributes nothing to the total-time check
-  in TMR-1. Timing exists only
-  to compute the banner tier (§4); showing it was found to add
-  test-taking pressure that worked against the "this should be fun" goal.
-  Difficulty context (not raw time) may appear on the results screen only,
-  after the fact (RES-1a).
-- **ANS-3** *(revised 2026-10-10, sign-offs #14/#18)* THE SYSTEM SHALL
-  require the player to answer all three questions and then separately
-  confirm ("Lock it in") once for the whole round before submitting — not
-  a per-question confirm — to avoid an accidental tap consuming the day's
-  one attempt, and to avoid revealing an early question's correctness
-  before the later two are answered. Until lock-in, THE SYSTEM SHALL let
-  the player move freely between the three questions and change any
-  answer.
-- **ANS-4** *(revised 2026-10-10, sign-off #18)* THE SYSTEM SHALL start the
-  round timer when the round first renders and stop it the moment "Lock it
-  in" is tapped. THE SYSTEM SHALL also pause the timer while the page is
-  hidden (tab backgrounded or screen locked) and, on Sundays, while the
-  untimed special Q3 is on screen (ANS-2).
+  the answers.
+- **ANS-2** *(revised 2026-10-10, sign-offs #18/#23)* On Monday–Saturday THE
+  SYSTEM SHALL track elapsed time silently with a single round timer — but
+  SHALL NEVER display a running clock, countdown, or numeric timer anywhere
+  in the play or reveal UI. On Sundays the round is untimed: THE SYSTEM
+  SHALL NOT run a timer, so no elapsed time exists to feed TMR-1. Timing
+  exists only to compute the Monday–Saturday banner tier (§4); showing it
+  was found to add test-taking pressure that worked against the "this should
+  be fun" goal. Difficulty context (not raw time) may appear on the results
+  screen only, after the fact (RES-1a).
+- **ANS-3** *(revised 2026-10-10, sign-offs #14/#18/#23)* THE SYSTEM SHALL
+  require the player to answer every question in the round (three Mon–Sat,
+  one on Sunday) and then separately confirm ("Lock it in") once for the
+  whole round before submitting — not a per-question confirm — to avoid an
+  accidental tap consuming the day's one attempt, and to avoid revealing an
+  early question's correctness before the later ones are answered. Until
+  lock-in, THE SYSTEM SHALL let the player move freely between the
+  questions and change any answer.
+- **ANS-4** *(revised 2026-10-10, sign-offs #18/#23)* On Monday–Saturday THE
+  SYSTEM SHALL start the round timer when the round first renders and stop
+  it the moment "Lock it in" is tapped. THE SYSTEM SHALL also pause the
+  timer while the page is hidden (tab backgrounded or screen locked). On
+  Sundays there is no timer to start or pause (ANS-2).
 
 ## 4. Correctness & Banner Tiers (TMR)
 
-*Rewritten 2026-09-23 (sign-off #15/#17) — supersedes the v1 per-difficulty
-speed-band design entirely. Weekdays now key primarily off how many of the
-three questions were correct, with total time as a 3/3 tiebreaker and Q3
-(the hard question) weighted more than a straight fraction; Sunday collapses
-to a binary acceptance/waitlist outcome. §5's "school pools" table is
-unchanged and still shared by both paths.*
+*Rewritten 2026-09-23 (sign-off #15/#17), updated 2026-10-10 (#23) —
+supersedes the v1 per-difficulty speed-band design entirely. Monday–Saturday
+key primarily off how many of the three questions were correct, with total
+time as a 3/3 tiebreaker and Q3 (the hard question) weighted more than a
+straight fraction; Sunday collapses to a binary acceptance/waitlist outcome
+on its one question. §5's "school pools" table is unchanged and still shared
+by both paths.*
 
 - **TMR-1** *(Mon–Sat)* WHEN a round is locked in on a non-Sunday, THE
   SYSTEM SHALL assign the banner tier as follows (values provisional,
@@ -329,12 +354,12 @@ unchanged and still shared by both paths.*
 | 1/3 correct | Tier 4 |
 | 0/3 correct | Fail |
 
-- **TMR-2** *(Sunday — sign-off #17)* WHEN a round is locked in on a
+- **TMR-2** *(Sunday — sign-offs #17/#23)* WHEN a round is locked in on a
   Sunday, THE SYSTEM SHALL ignore the Mon–Sat table above entirely and
-  assign a binary outcome instead: 3/3 correct (including the untimed
-  special Q3, ANS-2) SHALL yield **Tier 1 ("acceptance")**; any other
-  result (0, 1, or 2 correct) SHALL yield **Waitlisted**, a distinct
-  non-tiered outcome. There is no Sunday Tier 2/3/4/Fail.
+  assign a binary outcome from the single question: correct SHALL yield
+  **Tier 1 ("acceptance")**; incorrect SHALL yield **Waitlisted**, a
+  distinct non-tiered outcome. There is no Sunday Tier 2/3/4/Fail and no
+  time component.
 - **TMR-3** WHEN a Mon–Sat tier (Tier 1–4 or Fail) is assigned, THE SYSTEM
   SHALL randomly select one school name from that tier's pool (§ below)
   using a seeded random draw, and SHALL persist the chosen school in
@@ -357,10 +382,14 @@ unchanged and still shared by both paths.*
 | 4 (slow) | Providence, UConn, Fairfield, Pepperdine |
 | Fail | Coastal Carolina, Central Connecticut State, Cape Cod CC, Arizona State, Ole Miss |
 
+*(The shipped `content/schools.json` carries a 24-school first pass of this
+table with felt/stitch colors; the full ranked list is Phase 2.)*
+
 - **TMR-4** THE SYSTEM SHALL display the banner as a short, warm line (e.g.
   "Yale is calling. 🎓" / "Princeton has put you on the waitlist 😅")
   rather than a bare school name, so a Fail-tier or Waitlisted result reads
-  as a joke, not an insult.
+  as a joke, not an insult. Every Monday–Saturday tier uses the same "is
+  calling" wording; the tier shows in the school, not the sentence.
 - **TMR-5** WHEN a round is confirmed (ANS-3), THE SYSTEM SHALL first show
   a brief, standalone **reveal** screen — the pennant (full size) plus a
   short per-question correct/incorrect summary (e.g. three check/x marks),
@@ -389,18 +418,17 @@ unchanged and still shared by both paths.*
 
 ## 6. Results & Sharing (RES / SHR)
 
-- **RES-1** *(revised 2026-09-23, sign-off #13/#15)* WHEN the results
+- **RES-1** *(revised 2026-09-23, sign-off #13/#15/#23)* WHEN the results
   screen renders, THE SYSTEM SHALL show: a **per-question breakdown** for
-  all three questions (prompt, the player's answer, correct/incorrect
-  status, and an explanation collapsed by default per EXP-1), the round's
-  **compact pennant badge** (small pennant icon + school name + short line,
-  e.g. "Nice work" — not the full-size pennant, which is reserved for the
-  reveal moment per TMR-5), and current (perfect-day) streak. Raw elapsed
-  time is never shown (ANS-2) for any question, including the untimed
-  Sunday special.
+  every question in the round (three Mon–Sat, one on Sunday: prompt, the
+  player's answer, correct/incorrect status, and an explanation collapsed by
+  default per EXP-1), the round's **compact pennant badge** (small pennant
+  icon + school name + short line — not the full-size pennant, which is
+  reserved for the reveal moment per TMR-5), and current (perfect-day)
+  streak. Raw elapsed time is never shown (ANS-2) for any question.
 - **RES-1a** THE SYSTEM SHALL show a short, plain difficulty word next to
-  each question in the breakdown (e.g. "Medium," "Hard," or, on Sunday,
-  something like "Special") — context, not a mechanic explainer. THE
+  each question in the breakdown (e.g. "Easy," "Medium," "Hard," or, on
+  Sunday, "The 1% question") — context, not a mechanic explainer. THE
   SYSTEM SHALL NOT state the actual tier rule (no "3/3 under 30s gets top
   tier" language) — keeping the exact banner mechanic a little mysterious
   was judged more fun than fully transparent.
@@ -414,12 +442,13 @@ unchanged and still shared by both paths.*
   audience needs the reminder less (the daily-puzzle genre is already
   familiar from Wordle-adjacent games). Cheap to include since the streak
   it's paired with is already rendered per RES-1.
-- **SHR-1** *(revised 2026-09-23)* WHEN the share button is tapped, THE
-  SYSTEM SHALL build plain-text share content including: product name, day
-  number, score (e.g. "2/3" or, on a Sunday acceptance, "3/3 — accepted!"),
-  the school/waitlist banner line, current streak, and
-  https://cupofiq.com/puzzle. Mechanism (Web Share API → clipboard
-  fallback) matches SHR-3/SHR-4 in the toddler spec.
+- **SHR-1** *(revised 2026-09-23, sign-off #23)* WHEN the share button is
+  tapped, THE SYSTEM SHALL build plain-text share content including: product
+  name, day number, the result (a score such as "2/3" on Mon–Sat, or the
+  accepted/waitlisted outcome on Sunday), the school/waitlist banner line,
+  current streak (only when it is 2 or more), and https://cupofiq.com/puzzle.
+  Mechanism (Web Share API → clipboard fallback) matches SHR-3/SHR-4 in the
+  toddler spec.
 - **SHR-2** Share text SHALL contain no PII beyond what the player chooses
   to add themselves.
 
@@ -429,16 +458,25 @@ unchanged and still shared by both paths.*
   THE SYSTEM SHALL show a come-back card instead of the round: today's
   result (per-question breakdown, banner, explanations still visible), a
   "new round tomorrow" message, and share/copy controls — same pattern as
-  the toddler mode's comeback card (LCK-1..4 in requirements.md).
+  the toddler mode's comeback card (LCK-1..4 in requirements.md). The card
+  has no replay affordance.
 - **LCK-2** In-progress state (any selected-but-not-locked-in answers, the
   running round timer) SHALL NOT persist across reload; a reload before
   confirming restarts that day's round (and its timer) from the
   beginning. This SHALL NOT count as a completed attempt.
+- **LCK-3** THE come-back card SHALL carry a quiet "For grown-ups" control
+  (a plain tap — the toddler game's 2-second hold was dropped in its
+  sign-off #17 as unusable one-handed) that opens a small panel with exactly:
+  a confirm-gated **Reset all progress** (clears this mode's saved data only,
+  then reloads to a fresh state — the toddler game's data is untouched), a
+  privacy note that everything stays on the device, and Close. Because reset
+  clears today's lock and the streak, it also lets the day be replayed; this
+  is accepted.
 
 ## 8. Streaks (STK)
 
 - **STK-1** *(revised 2026-09-23, sign-off #16)* WHEN a round completes
-  with a **perfect result** — 3/3 correct on a weekday, or a 3/3 Sunday
+  with a **perfect result** — 3/3 correct on a weekday, or a Sunday
   acceptance — THE SYSTEM SHALL increment `accuracyStreak`.
 - **STK-2** *(revised 2026-09-23, sign-off #16)* WHEN a round completes
   with any other result — 0/3, 1/3, or 2/3 on a weekday, or a Sunday
@@ -448,19 +486,20 @@ unchanged and still shared by both paths.*
 - **STK-3** THE SYSTEM SHALL separately track `bestStreak`, which SHALL
   never decrease.
 - **STK-4** THE current streak SHALL be shown on the results screen and
-  included in share text (STK-2's reset means a broken-streak share simply
-  omits or shows "streak: 0" rather than hiding the stat).
+  included in share text when it is 2 or more (a streak of 0 or 1 is
+  omitted so a missing streak never reads as a scolding; a Sunday
+  Waitlisted share carries no streak line).
 - **STK-5** *(sign-off #19)* A day on which no round is completed SHALL
   NOT change `accuracyStreak`; only a completed round (STK-1/STK-2) can
   increment or reset it.
 
 ## 9. Weekly "1% Club" Special (WKS)
 
-*Rewritten 2026-09-23 (sign-off #17) — the special is no longer a
-standalone puzzle/page; it is folded into the regular three-question round
-as Sunday's Q3 slot. See PZL-3 (selection), ANS-2 (untimed), and TMR-2/3a
-(binary acceptance/waitlist outcome) for the mechanics; this section now
-just anchors the day-of-week rule.*
+*Rewritten 2026-09-23 (sign-off #17), updated 2026-10-10 (#23) — the special
+is no longer a standalone puzzle/page; it is Sunday's entire round: one
+untimed 1% Club question. See PZL-3 (selection), ANS-2 (untimed), and
+TMR-2/3a (binary acceptance/waitlist outcome) for the mechanics; this
+section now just anchors the day-of-week rule.*
 
 - **WKS-1** THE SYSTEM SHALL designate **Sunday** (device-local) as the
   special day, per PZL-3.
@@ -474,7 +513,7 @@ just anchors the day-of-week rule.*
   no text-only fallback required to understand them: **stacked counting
   blocks (numerals 1/2/3 visible on the blocks) for toddler mode, a
   graduation cap for Puzzle mode** (finalized 2026-08-14, after visual
-  iteration — superseds the earlier egg/footprint and dino-plush drafts).
+  iteration — supersedes the earlier egg/footprint and dino-plush drafts).
   A small cup-icon mark (cropped from the Cup of IQ logo, no wordmark) sits
   in the corner as a persistent brand anchor.
 - **LND-1a** Other than the numerals appearing as part of the counting-block
@@ -490,6 +529,10 @@ just anchors the day-of-week rule.*
   confirmed 2026-08-14. No "remember last mode" persistence; every visit to
   cupofiq.com starts at the two-icon chooser, regardless of device or
   history.
+- **LND-4** *(built 2026-12)* THE toddler game SHALL live at `/dino/` and
+  Puzzle mode at `/puzzle/`, each reached by a plain link from the chooser
+  (no script, no storage). THE toddler game's share text SHALL link to
+  `https://cupofiq.com/dino/`, not the bare domain, which is the chooser.
 
 ## 11. Non-Functional (NFR)
 
@@ -523,6 +566,8 @@ directly — same repo, same principles, same architecture:
 - Larger puzzle bank / community or licensed sourcing beyond hand-written
   originals — revisit once the hand-written pace is understood, same as the
   dino art pipeline's Phase 4.
+- Free-text answers with fuzzy matching (deferred by sign-off #22) — would
+  let insight riddles skip the multiple-choice giveaway.
 - Full ranked school list bike-shedding (which specific schools land in
   which tier) — quick fun pass, not a structural decision.
 - **Performance metrics page** (new 2026-08-15): a stats view showing which
